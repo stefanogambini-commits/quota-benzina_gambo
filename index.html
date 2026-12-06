@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f5fbf" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1522" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Benzina">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Quota benzina</title>
+<style>
+  :root{
+    --bg:#eef1f6; --card:#ffffff; --ink:#14213d; --muted:#5b6785; --line:#d0d8e8;
+    --accent:#1f5fbf; --accent-ink:#ffffff; --accent-soft:#e3edfb;
+    --warn-bg:#fff1d6; --warn-ink:#6b3600; --warn-line:#e08a00;
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0e1522; --card:#18223a; --ink:#eef2fb; --muted:#9aa7c7; --line:#2c3a5c;
+      --accent:#6ba3ff; --accent-ink:#0b1426; --accent-soft:#1f2f52;
+      --warn-bg:#3a2a0a; --warn-ink:#ffd9a0; --warn-line:#e0a030;
+    }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
+    padding:max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
+            max(28px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    min-height:100vh;
+  }
+  main{max-width:560px; margin:0 auto}
+  header{display:flex; align-items:center; justify-content:space-between; margin:4px 2px 12px}
+  h1{font-size:26px; margin:0; letter-spacing:-.3px}
+  .ghost{
+    background:transparent; border:0; color:var(--accent); font:inherit; font-size:16px;
+    padding:10px 6px; min-height:44px; cursor:pointer;
+  }
+  section.card{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:14px; margin-bottom:12px;
+  }
+  h2{font-size:13px; text-transform:uppercase; letter-spacing:.7px; color:var(--muted); margin:0 0 10px; font-weight:600}
+  label{display:block; font-size:14px; color:var(--muted); margin:0 0 5px; font-weight:500}
+  .field{margin-bottom:12px}
+  .field:last-child{margin-bottom:0}
+  input[type=text], select{
+    width:100%; height:52px; border-radius:12px; border:1.5px solid var(--line);
+    background:var(--bg); color:var(--ink); font:inherit; font-size:19px; padding:0 14px;
+    -webkit-appearance:none; appearance:none;
+  }
+  select{
+    background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+    background-position:calc(100% - 22px) 23px, calc(100% - 16px) 23px;
+    background-size:6px 6px; background-repeat:no-repeat; padding-right:38px; font-size:17px;
+  }
+  input:focus, select:focus, button:focus-visible{outline:3px solid var(--accent); outline-offset:1px; border-color:var(--accent)}
+  .row{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px}
+  .chip{
+    border:1.5px solid var(--line); background:var(--bg); color:var(--ink); border-radius:999px;
+    padding:0 14px; min-height:44px; font:inherit; font-size:15px; cursor:pointer;
+  }
+  .chip[aria-checked=true]{background:var(--accent); border-color:var(--accent); color:var(--accent-ink); font-weight:600}
+  .hint{font-size:13px; color:var(--muted); margin-top:6px; min-height:1em}
+  .stepper{display:grid; grid-template-columns:56px 1fr 56px; gap:10px; align-items:center}
+  .stepper button{
+    height:52px; border-radius:12px; border:1.5px solid var(--line); background:var(--bg);
+    color:var(--accent); font-size:28px; font-weight:500; line-height:1; cursor:pointer;
+  }
+  .stepper input{text-align:center; font-weight:600}
+  .msg{
+    border-radius:12px; padding:10px 12px; font-size:15px; margin-bottom:12px;
+    background:var(--warn-bg); color:var(--warn-ink); border:1.5px solid var(--warn-line);
+  }
+  .msg b{font-weight:700}
+  .hero{
+    background:var(--accent); color:var(--accent-ink); border-radius:var(--radius);
+    padding:18px 16px; margin-bottom:12px; text-align:center;
+  }
+  .hero .lbl{font-size:14px; opacity:.9; text-transform:uppercase; letter-spacing:.8px}
+  .hero .big{font-size:48px; font-weight:700; letter-spacing:-1px; line-height:1.1; margin:4px 0 2px; font-variant-numeric:tabular-nums}
+  .hero .sub{font-size:14px; opacity:.92; min-height:1.2em}
+  dl{margin:0; display:grid; grid-template-columns:1fr auto; gap:0}
+  dt,dd{margin:0; padding:9px 0; border-bottom:1px solid var(--line)}
+  dt{color:var(--muted)}
+  dd{font-weight:600; text-align:right; font-variant-numeric:tabular-nums}
+  dt:last-of-type,dd:last-of-type{border-bottom:0}
+  .actions{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px}
+  .btn{
+    min-height:52px; border-radius:12px; border:1.5px solid var(--accent); background:transparent;
+    color:var(--accent); font:inherit; font-size:16px; font-weight:600; cursor:pointer; padding:0 10px;
+  }
+  .btn.primary{background:var(--accent); color:var(--accent-ink)}
+  .btn:disabled{opacity:.4; cursor:default}
+  .toast{
+    position:fixed; left:50%; bottom:calc(20px + env(safe-area-inset-bottom)); transform:translateX(-50%) translateY(20px);
+    background:var(--ink); color:var(--bg); padding:11px 16px; border-radius:999px; font-size:15px;
+    opacity:0; pointer-events:none; transition:.2s; max-width:90vw; text-align:center;
+  }
+  .toast.on{opacity:1; transform:translateX(-50%)}
+  footer{font-size:12px; color:var(--muted); text-align:center; margin-top:8px}
+  details summary{cursor:pointer; min-height:44px; display:flex; align-items:center; color:var(--accent); font-size:16px}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Quota benzina</h1>
+    <button class="ghost" id="resetBtn" type="button">Azzera</button>
+  </header>
+
+  <section class="card" aria-labelledby="h-cons">
+    <h2 id="h-cons">Consumo del veicolo</h2>
+    <div class="chips" role="radiogroup" aria-label="Unità di consumo" id="unitChips"></div>
+    <div class="field">
+      <label for="cons" id="consLabel">Consumo</label>
+      <input id="cons" type="text" inputmode="decimal" autocomplete="off" placeholder="es. 15,4">
+      <div class="hint" id="consHint"></div>
+    </div>
+    <div class="field">
+      <label for="price">Prezzo carburante (per litro)</label>
+      <input id="price" type="text" inputmode="decimal" autocomplete="off" placeholder="es. 1,859">
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-trip">
+    <h2 id="h-trip">Viaggio</h2>
+    <div class="row">
+      <div class="field">
+        <label for="start">Km iniziali</label>
+        <input id="start" type="text" inputmode="decimal" autocomplete="off" placeholder="es. 48250">
+      </div>
+      <div class="field">
+        <label for="end">Km finali</label>
+        <input id="end" type="text" inputmode="decimal" autocomplete="off" placeholder="es. 48530">
+      </div>
+    </div>
+    <div class="field">
+      <label for="people">Persone su cui dividere (autista incluso)</label>
+      <div class="stepper">
+        <button type="button" id="minus" aria-label="Una persona in meno">−</button>
+        <input id="people" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-live="polite">
+        <button type="button" id="plus" aria-label="Una persona in più">+</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="messages" aria-live="polite"></div>
+
+  <div class="hero" aria-live="polite">
+    <div class="lbl">Quota a persona</div>
+    <div class="big" id="share">—</div>
+    <div class="sub" id="shareSub">Compila i campi per il calcolo</div>
+  </div>
+
+  <section class="card" aria-labelledby="h-det">
+    <h2 id="h-det">Dettaglio</h2>
+    <dl>
+      <dt>Km percorsi</dt><dd id="oKm">—</dd>
+      <dt>Carburante consumato</dt><dd id="oL">—</dd>
+      <dt>Costo totale</dt><dd id="oTot">—</dd>
+      <dt>Costo al km</dt><dd id="oPerKm">—</dd>
+    </dl>
+  </section>
+
+  <div class="actions">
+    <button class="btn primary" type="button" id="shareBtn" disabled>Condividi riepilogo</button>
+    <button class="btn" type="button" id="nextBtn" disabled>Nuovo viaggio</button>
+  </div>
+
+  <section class="card">
+    <details>
+      <summary>Impostazioni</summary>
+      <div class="field" style="margin-top:8px">
+        <label for="currency">Valuta</label>
+        <select id="currency">
+          <option value="EUR">Euro (€)</option>
+          <option value="CHF">Franco svizzero (CHF)</option>
+          <option value="GBP">Sterlina (£)</option>
+          <option value="USD">Dollaro USA ($)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="round">Arrotonda la quota per eccesso a</label>
+        <select id="round">
+          <option value="0">Nessun arrotondamento (al centesimo)</option>
+          <option value="0.1">0,10</option>
+          <option value="0.5">0,50</option>
+          <option value="1">1,00</option>
+        </select>
+      </div>
+    </details>
+  </section>
+
+  <footer>I dati restano sul dispositivo. «Nuovo viaggio» porta i km finali come iniziali del viaggio successivo.</footer>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+'use strict';
+
+/* ---------- Logica di calcolo (pura, testabile) ---------- */
+const UNITS = {
+  kml:   {chip:'km/l',        label:'Consumo (km/l)',        ph:'es. 15,4',  toL100: v => 100 / v},
+  l100:  {chip:'l/100 km',    label:'Consumo (l/100 km)',    ph:'es. 6,5',   toL100: v => v},
+  mpgus: {chip:'mpg (USA)',   label:'Consumo (miglia/gallone USA)', ph:'es. 36', toL100: v => 235.214583 / v},
+  mpguk: {chip:'mpg (UK)',    label:'Consumo (miglia/gallone UK)',  ph:'es. 43', toL100: v => 282.480936 / v},
+  litri: {chip:'Litri totali',label:'Litri consumati nel viaggio',  ph:'es. 18,2',  toL100: null}
+};
+
+function parseNum(s, km){
+  if (s == null) return NaN;
+  s = String(s).trim().replace(/\s/g, '');
+  if (s === '') return NaN;
+  if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');   // 1.234,5 -> 1234.5
+  else if (km && /^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, ''); // km: 48.530 -> 48530
+  if (!/^\d*\.?\d+$|^\d+\.?$/.test(s)) return NaN;
+  return Number(s);
+}
+
+function calcTrip(st){
+  const out = {ready:false, errors:[], warnings:[]};
+  const cons = parseNum(st.cons), price = parseNum(st.price);
+  const start = parseNum(st.start, true), end = parseNum(st.end, true);
+  const people = parseInt(st.people, 10);
+  const step = Number(st.round) || 0;
+
+  const hasKm = !isNaN(start) && !isNaN(end);
+  if (hasKm){
+    out.km = end - start;
+    if (out.km <= 0) out.errors.push('I km finali devono essere maggiori dei km iniziali.');
+  }
+  if (!isNaN(cons) && cons <= 0) out.errors.push('Il consumo deve essere maggiore di zero.');
+  if (!isNaN(price) && price < 0) out.errors.push('Il prezzo non può essere negativo.');
+
+  const u = UNITS[st.unit];
+  if (!isNaN(cons) && cons > 0 && u.toL100){
+    out.l100 = u.toL100(cons);
+    if (out.l100 < 2 || out.l100 > 40) out.warnings.push('Il consumo sembra fuori dal normale (' + out.l100.toFixed(1).replace('.', ',') + ' l/100 km): controlla l’unità scelta.');
+  }
+  if (out.km > 5000) out.warnings.push('Distanza molto elevata: controlla i km inseriti.');
+
+  const kmOk = hasKm && out.km > 0;
+  const consOk = !isNaN(cons) && cons > 0;
+  const priceOk = !isNaN(price) && price >= 0;
+  const peopleOk = Number.isInteger(people) && people >= 1;
+  const needKm = st.unit !== 'litri';
+
+  if (out.errors.length || !consOk || !priceOk || !peopleOk || (needKm && !kmOk)) return out;
+
+  out.liters = needKm ? out.km * out.l100 / 100 : cons;
+  out.total = out.liters * price;
+  out.perPersonRaw = out.total / people;
+  out.perPerson = step > 0 ? Math.ceil(out.perPersonRaw / step - 1e-9) * step : out.perPersonRaw;
+  out.collected = out.perPerson * people;
+  out.people = people;
+  out.perKm = kmOk ? out.total / out.km : NaN;
+  out.ready = true;
+  return out;
+}
+
+/* ---------- Stato e persistenza ---------- */
+const KEY = 'quota-benzina-v1';
+const DEFAULTS = {unit:'kml', cons:'', price:'', start:'', end:'', people:'2', currency:'EUR', round:'0'};
+let S = Object.assign({}, DEFAULTS);
+try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch(e){}
+if (!UNITS[S.unit]) S.unit = 'kml';
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+
+/* ---------- UI ---------- */
+const $ = id => document.getElementById(id);
+const nf = (n, d) => new Intl.NumberFormat('it-IT', {minimumFractionDigits:d, maximumFractionDigits:d}).format(n);
+const money = n => new Intl.NumberFormat('it-IT', {style:'currency', currency:S.currency}).format(n);
+
+function buildChips(){
+  const box = $('unitChips');
+  box.innerHTML = '';
+  Object.entries(UNITS).forEach(([k, u]) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.textContent = u.chip;
+    b.setAttribute('role', 'radio'); b.dataset.unit = k;
+    b.addEventListener('click', () => { S.unit = k; save(); render(); });
+    box.appendChild(b);
+  });
+}
+
+function render(){
+  document.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-checked', String(b.dataset.unit === S.unit)));
+  const u = UNITS[S.unit];
+  $('consLabel').textContent = u.label;
+  $('cons').placeholder = u.ph;
+  // non sovrascrivere mentre l'utente digita
+  for (const id of ['cons','price','start','end','people']){
+    if (document.activeElement !== $(id)) $(id).value = S[id];
+  }
+  $('currency').value = S.currency;
+  $('round').value = S.round;
+
+  const r = calcTrip(S);
+
+  // equivalenze del consumo
+  if (r.l100){
+    $('consHint').textContent = '= ' + nf(r.l100, 2) + ' l/100 km · ' + nf(100 / r.l100, 2) + ' km/l · ' +
+      nf(235.214583 / r.l100, 1) + ' mpg USA · ' + nf(282.480936 / r.l100, 1) + ' mpg UK';
+  } else {
+    $('consHint').textContent = S.unit === 'litri' ? 'Inserisci i litri effettivamente erogati/consumati per il viaggio.' : '';
+  }
+
+  // messaggi
+  const m = $('messages');
+  m.innerHTML = '';
+  r.errors.forEach(t => addMsg('Errore: ', t));
+  r.warnings.forEach(t => addMsg('Attenzione: ', t));
+
+  // risultati
+  const priceOk = !isNaN(parseNum(S.price));
+  $('oKm').textContent = r.km > 0 ? nf(r.km, 1).replace(/,0$/, '') + ' km' : '—';
+  if (r.ready){
+    $('share').textContent = money(r.perPerson);
+    let sub = 'su ' + r.people + (r.people === 1 ? ' persona' : ' persone') + ' · totale ' + money(r.total);
+    if (Number(S.round) > 0) sub += ' · incassi ' + money(r.collected) + ' (' + (r.collected - r.total >= 0 ? '+' : '−') + money(Math.abs(r.collected - r.total)) + ')';
+    $('shareSub').textContent = sub;
+    $('oL').textContent = nf(r.liters, 2) + ' l';
+    $('oTot').textContent = money(r.total);
+    $('oPerKm').textContent = isNaN(r.perKm) ? '—' : money(r.perKm) + '/km';
+  } else {
+    $('share').textContent = '—';
+    $('shareSub').textContent = r.errors.length ? 'Correggi i dati segnalati sopra' : 'Compila i campi per il calcolo';
+    $('oL').textContent = '—'; $('oTot').textContent = '—'; $('oPerKm').textContent = '—';
+  }
+  $('shareBtn').disabled = !r.ready;
+  $('nextBtn').disabled = !(r.km > 0);
+  window.__last = r;
+}
+
+function addMsg(prefix, text){
+  const d = document.createElement('div');
+  d.className = 'msg';
+  const b = document.createElement('b'); b.textContent = prefix;
+  d.appendChild(b); d.appendChild(document.createTextNode(text));
+  $('messages').appendChild(d);
+}
+
+function toast(t){
+  const el = $('toast'); el.textContent = t; el.classList.add('on');
+  clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('on'), 2200);
+}
+
+function summary(r){
+  const u = UNITS[S.unit];
+  const lines = [];
+  if (r.km > 0) lines.push('Viaggio: ' + S.start + ' → ' + S.end + ' km (' + nf(r.km, 1).replace(/,0$/, '') + ' km)');
+  lines.push(S.unit === 'litri'
+    ? 'Carburante: ' + nf(r.liters, 2) + ' l'
+    : 'Consumo: ' + S.cons + ' ' + u.chip + ' → ' + nf(r.liters, 2) + ' l');
+  lines.push('Prezzo: ' + S.price + ' ' + S.currency + '/l');
+  lines.push('Costo totale: ' + money(r.total));
+  lines.push('Persone: ' + r.people);
+  lines.push('Quota a persona: ' + money(r.perPerson));
+  return lines.join('\n');
+}
+
+/* ---------- Eventi ---------- */
+for (const id of ['cons','price','start','end']){
+  $(id).addEventListener('input', e => { S[id] = e.target.value; save(); render(); });
+}
+$('people').addEventListener('input', e => {
+  S.people = e.target.value.replace(/\D/g, '').slice(0, 2); save(); render();
+});
+$('people').addEventListener('blur', () => {
+  const n = parseInt(S.people, 10);
+  S.people = String(Number.isInteger(n) && n >= 1 ? n : 1); save(); render();
+});
+function bump(d){
+  const n = parseInt(S.people, 10);
+  S.people = String(Math.min(99, Math.max(1, (Number.isInteger(n) ? n : 1) + d)));
+  save(); render();
+}
+$('minus').addEventListener('click', () => bump(-1));
+$('plus').addEventListener('click', () => bump(1));
+$('currency').addEventListener('change', e => { S.currency = e.target.value; save(); render(); });
+$('round').addEventListener('change', e => { S.round = e.target.value; save(); render(); });
+
+for (const id of ['cons','price','start','end','people']){
+  $(id).addEventListener('blur', render);
+  $(id).addEventListener('focus', e => setTimeout(() => e.target.select && e.target.select(), 0));
+}
+
+$('resetBtn').addEventListener('click', () => {
+  if (!confirm('Azzerare tutti i campi? Consumo, valuta e arrotondamento restano salvati.')) return;
+  S.price = ''; S.start = ''; S.end = ''; S.people = '2';
+  save(); render();
+});
+
+$('nextBtn').addEventListener('click', () => {
+  S.start = S.end; S.end = ''; save(); render();
+  $('end').focus();
+  toast('Km iniziali = km finali precedenti');
+});
+
+$('shareBtn').addEventListener('click', async () => {
+  const r = window.__last;
+  if (!r || !r.ready) return;
+  const text = summary(r);
+  try {
+    if (navigator.share){ await navigator.share({text}); return; }
+  } catch(e){ if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text); toast('Riepilogo copiato negli appunti'); }
+  catch(e){ toast('Copia non disponibile su questo browser'); }
+});
+
+buildChips();
+render();
+
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
